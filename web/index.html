@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Nhân sự">
-<script src="config.js"></script>
+<script>/* luôn tải config.js mới nhất (không dùng bản lưu tạm của trình duyệt) */document.write('<script src="config.js?t=' + Date.now() + '"><\/script>');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -655,7 +655,7 @@ function GRID() { return TH.dark ? 'rgba(255,255,255,.07)' : '#eef2f7'; }
  * 1) Chạy trong Apps Script  → google.script.run
  * 2) Chạy trên GitHub Pages  → fetch POST tới link /exec của Apps Script (config.js hoặc nhập ở màn hình đầu)
  * 3) Bản demo                → máy chủ giả trong trình duyệt */
-var APP_VERSION = '2026.12.07-1744', REQUIRED_API = 4;
+var APP_VERSION = '2026.12.07-1803', REQUIRED_API = 4;
 var IN_GAS = !!(window.google && google.script && google.script.run);
 function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function lsSet(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } }

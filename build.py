@@ -54,7 +54,7 @@ webhead = '''<link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Nhân sự">
-<script src="config.js"></script>'''
+<script>/* luôn tải config.js mới nhất (không dùng bản lưu tạm của trình duyệt) */document.write('<script src="config.js?t=' + Date.now() + '"><\\/script>');</script>'''
 web_html = shell.replace('<!--WEBHEAD-->', webhead).replace('/*__APPJS__*/', app) \
                 .replace('maximum-scale=1"', 'maximum-scale=1, viewport-fit=cover"')
 wr(os.path.join(WEB, 'index.html'), web_html)

@@ -33,6 +33,6 @@ self.addEventListener('fetch', function (e) {
     if (r.ok) { var copy = r.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); }
     return r;
   }).catch(function () {
-    return caches.match(req).then(function (hit) { return hit || caches.match('./index.html'); });
+    return caches.match(req, { ignoreSearch: true }).then(function (hit) { return hit || caches.match('./index.html'); });
   }));
 });

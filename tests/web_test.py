@@ -5,6 +5,7 @@ ROOT='/home/claude/qlns'
 async def main():
   api=subprocess.Popen(['node','tests/mock_api.js','9100'],cwd=ROOT); web=subprocess.Popen(['python3','-m','http.server','9200','-d','web'],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1.5)
   cfg=open(ROOT+'/web/config.js').read()
+  open(ROOT+'/web/config.js','w').write("window.HR_API_URL = '';\n")
   try:
     async with async_playwright() as p:
       b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])

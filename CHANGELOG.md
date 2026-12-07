@@ -1,5 +1,8 @@
 # Nhật ký thay đổi
 
+## 2026.12.07-1803
+- Luôn tải link máy chủ (config.js) mới nhất
+
 ## 2026.12.07-1744
 - Biểu tượng app dùng logo HRM, cài được lên điện thoại
 - Chạy trên GitHub Pages, báo khi có phiên bản mới
