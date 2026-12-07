@@ -1,6 +1,6 @@
 /* Service worker – cho phép cài app (PWA) và mở được khi mạng yếu.
  * Ưu tiên tải bản mới từ mạng; chỉ dùng bản lưu tạm khi mất mạng. */
-var VERSION = '2026.12.07-1803';
+var VERSION = '2026.12.07-1806';
 var CACHE = 'hr-' + VERSION;
 var SHELL = ['./', './index.html', './config.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 

@@ -14,7 +14,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, 'src')
 WEB = os.path.join(ROOT, 'web')
 GAS = os.path.join(ROOT, 'apps-script')
-PAGES_URL = 'https://nhatgiang2004.github.io/qlns/'
+PAGES_URL = 'https://nhatgiang2004.github.io/qlns/web/'
 
 VERSION = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=7)).strftime('%Y.%m.%d-%H%M')
 NOTES = [a for a in sys.argv[1:] if not a.startswith('--')]

@@ -1,11 +1,12 @@
-# Tự triển khai giao diện (thư mục web/) lên GitHub Pages mỗi khi có code mới trên nhánh main.
-# Cần bật 1 lần: Settings → Pages → Build and deployment → Source: GitHub Actions
+# Tự triển khai lên GitHub Pages mỗi khi có code mới trên nhánh main.
+# Đăng TOÀN BỘ kho (giống chế độ "Deploy from a branch") nên dù Pages đặt nguồn nào thì trang vẫn giống nhau:
+#   https://nhatgiang2004.github.io/qlns/      → tự chuyển tới app
+#   https://nhatgiang2004.github.io/qlns/web/  → app
 name: Triển khai GitHub Pages
 
 on:
   push:
     branches: [main]
-    paths: ['web/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -28,6 +29,6 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: web
+          path: .
       - id: deployment
         uses: actions/deploy-pages@v4

@@ -106,7 +106,7 @@ Vào **Cấu hình → Logo công ty**, dán link ảnh (bắt đầu bằng `ht
 
 ## 11. Chạy trên GitHub Pages & cài app lên điện thoại
 
-**Bật GitHub Pages (làm 1 lần):** vào kho https://github.com/nhatgiang2004/qlns → **Settings → Pages → Build and deployment → Source: GitHub Actions**. Sau đó vào tab **Actions → Triển khai GitHub Pages → Run workflow**. Vài phút sau app chạy ở **https://nhatgiang2004.github.io/qlns/**.
+**Bật GitHub Pages (làm 1 lần):** vào kho https://github.com/nhatgiang2004/qlns → **Settings → Pages**. Chọn nguồn **GitHub Actions** (khuyên dùng) hoặc **Deploy from a branch → main / (root)** — cả hai đều chạy. Vài phút sau app chạy ở **https://nhatgiang2004.github.io/qlns/** (tự chuyển tới `/qlns/web/`).
 
 **Kết nối máy chủ:** mở tệp `web/config.js` trên GitHub (bấm ✎), điền link `/exec` của Apps Script vào `window.HR_API_URL = '...'` → *Commit changes*. Mọi người mở app là vào thẳng màn hình đăng nhập. Nếu để trống, app sẽ hỏi link ở lần mở đầu tiên trên mỗi thiết bị.
 

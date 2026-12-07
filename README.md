@@ -3,7 +3,7 @@
 Ứng dụng quản lý nhân sự chạy trên **Google Sheets + Apps Script** (máy chủ, lưu dữ liệu) và **GitHub Pages** (giao diện, cài được lên điện thoại).
 
 - 🌐 App: **https://nhatgiang2004.github.io/qlns/**
-- 🧪 Bản demo (dữ liệu hư cấu, không cần máy chủ): **https://nhatgiang2004.github.io/qlns/demo.html**
+- 🧪 Bản demo (dữ liệu hư cấu, không cần máy chủ): **https://nhatgiang2004.github.io/qlns/web/demo.html**
 - 📘 Hướng dẫn cài đặt & sử dụng: [HUONG_DAN.md](HUONG_DAN.md) · Nhật ký thay đổi: [CHANGELOG.md](CHANGELOG.md)
 
 ## Tính năng

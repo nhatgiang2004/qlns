@@ -484,7 +484,7 @@ code{background:var(--soft2);padding:1px 5px;border-radius:5px;font-size:.92em;o
  * ============================================================ */
 var HR = (function () {
   'use strict';
-  var APP_VERSION = '2026.12.07-1803', API_VERSION = 4;
+  var APP_VERSION = '2026.12.07-1806', API_VERSION = 4;
 
   var SCHEMA = {
     NhanVien: ['id', 'ma_nv', 'ho_ten', 'gioi_tinh', 'ngay_sinh', 'cccd', 'ngay_cap', 'noi_cap', 'mst', 'bhxh',
@@ -1679,7 +1679,7 @@ function GRID() { return TH.dark ? 'rgba(255,255,255,.07)' : '#eef2f7'; }
  * 1) Chạy trong Apps Script  → google.script.run
  * 2) Chạy trên GitHub Pages  → fetch POST tới link /exec của Apps Script (config.js hoặc nhập ở màn hình đầu)
  * 3) Bản demo                → máy chủ giả trong trình duyệt */
-var APP_VERSION = '2026.12.07-1803', REQUIRED_API = 4;
+var APP_VERSION = '2026.12.07-1806', REQUIRED_API = 4;
 var IN_GAS = !!(window.google && google.script && google.script.run);
 function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function lsSet(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } }
