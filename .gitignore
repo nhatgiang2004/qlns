@@ -1,0 +1,7 @@
+node_modules/
+*.zip
+tests/shots/
+.clasp.json
+.clasprc.json
+__pycache__/
+.DS_Store
