@@ -9,7 +9,7 @@
  * ============================================================ */
 var HR = (function () {
   'use strict';
-  var APP_VERSION = '2026.12.08-1521', API_VERSION = 5;
+  var APP_VERSION = '2026.12.08-1557', API_VERSION = 5;
 
   var SCHEMA = {
     NhanVien: ['id', 'ma_nv', 'ho_ten', 'gioi_tinh', 'ngay_sinh', 'cccd', 'ngay_cap', 'noi_cap', 'mst', 'bhxh',

@@ -1,5 +1,8 @@
 # Nhật ký thay đổi
 
+## 2026.12.08-1557
+- Giao diện điện thoại: ẩn dòng Máy chủ… Đổi ở màn hình đăng nhập
+
 ## 2026.12.08-1521
 - Mẫu hợp đồng: Quản trị soạn/sửa mẫu (hoặc tải từ Word), gán mẫu cho từng nhân viên, gợi ý theo chức danh/phòng ban
 - In hợp đồng từ hồ sơ hoặc in hàng loạt, tải Word, ghi nhận ký lại

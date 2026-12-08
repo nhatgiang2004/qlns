@@ -233,7 +233,7 @@ function renderLogin(msg) {
     pwFld('Mật khẩu', 'password', ' autocomplete="current-password" required placeholder="Nhập mật khẩu"') +
     '<label class="chk"><input type="checkbox" name="remember"' + (store('hr_remember') === '0' ? '' : ' checked') + '><span class="box-c">' + ic('check', 14) + '</span> Ghi nhớ đăng nhập (30 ngày)</label>' +
     '<button class="btn pri lgbtn">' + ic('login') + ' Đăng nhập</button>' +
-    (!IN_GAS && !window.DEMO_API ? '<div class="login-foot"><span>' + ic('building', 14) + 'Máy chủ: ' + esc(apiUrl().replace(/^https:\/\/script\.google\.com\/macros\/s\/(.{6}).*$/, '…$1…')) + '</span><a href="javascript:void 0" id="chgSrv">Đổi</a>' + (canInstall() ? '<a href="javascript:void 0" id="instL">' + ic('download', 14) + 'Cài app</a>' : '') + '</div>' : '') +
+    (!IN_GAS && !window.DEMO_API ? '<div class="login-foot"><span class="srv">' + ic('building', 14) + 'Máy chủ: ' + esc(apiUrl().replace(/^https:\/\/script\.google\.com\/macros\/s\/(.{6}).*$/, '…$1…')) + '</span><a href="javascript:void 0" id="chgSrv" class="srv">Đổi</a>' + (canInstall() ? '<a href="javascript:void 0" id="instL">' + ic('download', 14) + 'Cài app</a>' : '') + '</div>' : '') +
     (window.DEMO_ACCOUNTS ? '<div class="demo-q"><div class="small muted" style="margin-bottom:8px">Bản demo — đăng nhập nhanh:</div><div style="display:flex;gap:6px;flex-wrap:wrap">' + window.DEMO_ACCOUNTS.map(function (a, i) { return '<button type="button" class="btn sm" data-demo="' + i + '">' + esc(a[2]) + '</button>'; }).join('') + '</div></div>' : '') +
     '</form></section></div>';
   var f = $('#lf');
