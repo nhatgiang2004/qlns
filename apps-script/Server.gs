@@ -57,7 +57,9 @@ function makeEnv_() {
   }
   function load(t) {
     if (cache[t]) return cache[t];
-    var cols = HR.SCHEMA[t], sh = sheetOf(t), last = sh.getLastRow();
+    var cols = HR.SCHEMA[t], sh = sheetOf(t);
+    ensureColumns_(sh, cols);
+    var last = sh.getLastRow();
     var rows = [], rowOf = {};
     if (last > 1) {
       var vals = sh.getRange(2, 1, last - 1, cols.length).getValues();
@@ -143,8 +145,21 @@ function cell_(v, col) {
   return v === null || v === undefined ? '' : String(v);
 }
 
+/** Phiên bản mới thêm cột vào bảng (VD mau_hd_id): bổ sung tiêu đề & định dạng ở cuối, không đụng dữ liệu cũ */
+function ensureColumns_(sh, cols) {
+  var lastCol = Math.max(sh.getLastColumn(), 1);
+  if (lastCol >= cols.length) return;
+  if (sh.getMaxColumns() < cols.length) sh.insertColumnsAfter(sh.getMaxColumns(), cols.length - sh.getMaxColumns());
+  var head = sh.getRange(1, 1, 1, lastCol).getValues()[0];
+  for (var i = 0; i < lastCol; i++) if (String(head[i]) !== cols[i]) throw new Error('Cột thứ ' + (i + 1) + ' của sheet ' + sh.getName() + ' là "' + head[i] + '", cần "' + cols[i] + '". Không tự thêm cột để tránh lệch dữ liệu.');
+  var add = cols.slice(lastCol);
+  sh.getRange(1, lastCol + 1, 1, add.length).setValues([add]).setFontWeight('bold').setBackground('#1f4e79').setFontColor('#ffffff');
+  sh.getRange(1, lastCol + 1, sh.getMaxRows(), add.length).setNumberFormat('@');
+}
+
 function createTableSheet_(ss, t) {
   var cols = HR.SCHEMA[t], sh = ss.insertSheet(SHEET_PREFIX + t);
+  if (sh.getMaxColumns() < cols.length) sh.insertColumnsAfter(sh.getMaxColumns(), cols.length - sh.getMaxColumns());
   sh.getRange(1, 1, 1, cols.length).setValues([cols]).setFontWeight('bold').setBackground('#1f4e79').setFontColor('#ffffff');
   sh.setFrozenRows(1);
   // Cột văn bản thuần để không mất số 0 đầu (SĐT, CCCD, mã NV) và ngày không bị đổi định dạng

@@ -23,7 +23,7 @@
     for (i = 0; i < 8; i++) for (j = 3; j + 1; j--) { var b = (hash[i] >> (j * 8)) & 255; res += ((b < 16) ? 0 : '') + b.toString(16); }
     return res;
   }
-  var KEY = 'hr_demo_v3', T = null, sess = {};
+  var KEY = 'hr_demo_v4', T = null, sess = {};
   function save() { try { localStorage.setItem(KEY, JSON.stringify(T)); } catch (e) { } }
   var now = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n; };
   var TODAY = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
@@ -116,6 +116,13 @@
     var m = TODAY.slice(0, 7);
     actp.slice(0, 20).forEach(function (p, pi) { for (var d = 1; d < +TODAY.slice(8); d++) { var ds = m + '-' + pad(d); if (new Date(ds).getDay() === 0) continue; env.db.insert('ChamCongLog', { id: 'CC' + pi + '_' + d, nv_id: p.id, ngay: ds, gio_vao: '07:' + pad(10 + Math.floor(rnd() * 35)), gio_ra: (rnd() < .93 ? '17:' + pad(Math.floor(rnd() * 40)) : ''), vi_tri_vao: (19.86 + rnd() / 50).toFixed(5) + ',' + (105.68 + rnd() / 50).toFixed(5), vi_tri_ra: '', ghi_chu: '' }); } });
     // tài khoản demo
+    // thông tin Bên A (hư cấu) + 3 mẫu hợp đồng
+    [['dai_dien', 'Nguyễn Văn Mẫu'], ['dia_chi_don_vi', 'Số 1 đường Demo, Thiệu Hóa, Thanh Hóa'], ['dien_thoai_don_vi', '0237 000 000']].forEach(function (kv) { env.db.update('CauHinh', kv[0], { value: kv[1] }); });
+    var adm = env.db.get('TaiKhoan', 'admin');
+    (window.DEMO_MAU || []).forEach(function (m, i) {
+      if (i === 0) m.phong_ban_ids = 'PB3'; if (i === 2) m.phong_ban_ids = 'PB4';
+      HR.api.saveMauHD(env, adm, { row: m });
+    });
     env.db.insert('TaiKhoan', Object.assign(HR.makeAccount(env, { id: 'nhansu', ho_ten: 'Cán bộ nhân sự', vai_tro: 'NHAN_SU', pham_vi: '*', nv_id: ksv.id }, 'nhansu1'), { phai_doi_mk: '' }));
     env.db.insert('TaiKhoan', Object.assign(HR.makeAccount(env, { id: 'xem', ho_ten: 'Lãnh đạo xã Thiệu Trung', vai_tro: 'CHI_XEM', pham_vi: 'CN2' }, 'xem1234'), { phai_doi_mk: '' }));
     env.db.insert('TaiKhoan', Object.assign(HR.makeAccount(env, { id: 'nhanvien', ho_ten: actp[9].ho_ten, vai_tro: 'NHAN_VIEN', pham_vi: actp[9].chi_nhanh_id, nv_id: actp[9].id }, 'nhanvien1'), { phai_doi_mk: '' }));

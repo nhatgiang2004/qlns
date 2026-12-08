@@ -1,5 +1,13 @@
 # Nhật ký thay đổi
 
+## 2026.12.08-1521
+- Mẫu hợp đồng: Quản trị soạn/sửa mẫu (hoặc tải từ Word), gán mẫu cho từng nhân viên, gợi ý theo chức danh/phòng ban
+- In hợp đồng từ hồ sơ hoặc in hàng loạt, tải Word, ghi nhận ký lại
+- Cấu hình thêm thông tin Bên A cho hợp đồng
+
+## 2026.12.08-1519
+- Mẫu hợp đồng: soạn/sửa mẫu, gán cho nhân viên, in & tải Word
+
 ## 2026.12.08-1502
 - Sửa hồ sơ: hiện và sửa được loại hợp đồng đang ký, số HĐ, thời hạn, lương
 - Sửa hồ sơ xong hiện ngay dữ liệu mới, không bị mất khi máy chủ bận

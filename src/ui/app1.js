@@ -211,7 +211,7 @@ function dinhBienRows(d) {
 /* ================= KHUNG ỨNG DỤNG ================= */
 var MENU = [
   ['Tổng quan', [['dashboard', 'dashboard', 'Tổng quan'], ['canh-bao', 'bell', 'Cảnh báo', 'alert']]],
-  ['Nhân sự', [['nv', 'users', 'Hồ sơ nhân viên'], ['so-do', 'org', 'Sơ đồ tổ chức'], ['dinh-bien', 'target', 'Định biên & khung lương']]],
+  ['Nhân sự', [['nv', 'users', 'Hồ sơ nhân viên'], ['so-do', 'org', 'Sơ đồ tổ chức'], ['dinh-bien', 'target', 'Định biên & khung lương'], ['mau-hd', 'file-sign', 'Mẫu hợp đồng', 'edit']]],
   ['Vận hành', [['cham-cong', 'clock', 'Chấm công'], ['nghi-phep', 'sun', 'Nghỉ phép', 'leave'], ['ktkl', 'award', 'Khen thưởng – Kỷ luật']]],
   ['Phân tích', [['bao-cao', 'chart', 'Báo cáo']]],
   ['Hệ thống', [['nhap-excel', 'upload', 'Nhập từ Excel', 'edit'], ['danh-muc', 'folder', 'Danh mục', 'edit'], ['tai-khoan', 'shield', 'Tài khoản & phân quyền', 'admin'], ['cau-hinh', 'settings', 'Cấu hình', 'admin']]]

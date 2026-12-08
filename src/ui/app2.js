@@ -85,8 +85,9 @@ VIEWS.nvDetail = function (v, id, tab) {
   if (ed && active(n)) {
     if (n.trang_thai === 'Thử việc') acts += '<button class="btn ok" data-a="chinhthuc">' + ic('check') + 'Ký HĐ chính thức</button>';
     else if (n.ngay_kt_hd) acts += '<button class="btn ok" data-a="giahan">' + ic('refresh') + 'Gia hạn HĐ</button>';
-    acts += '<button class="btn" data-a="kyhd">' + ic('file-sign') + 'Ký HĐ mới</button><button class="btn" data-a="chuyen">' + ic('swap') + 'Điều chuyển</button><button class="btn" data-a="luong">' + ic('wallet') + 'Điều chỉnh lương</button><button class="btn" data-a="sua">' + ic('edit') + 'Sửa</button><button class="btn bad" data-a="nghi">' + ic('user-x') + 'Nghỉ việc</button>';
+    acts += '<button class="btn" data-a="inhd">' + ic('file') + 'In hợp đồng</button><button class="btn" data-a="kyhd">' + ic('file-sign') + 'Ký HĐ mới</button><button class="btn" data-a="chuyen">' + ic('swap') + 'Điều chuyển</button><button class="btn" data-a="luong">' + ic('wallet') + 'Điều chỉnh lương</button><button class="btn" data-a="sua">' + ic('edit') + 'Sửa</button><button class="btn bad" data-a="nghi">' + ic('user-x') + 'Nghỉ việc</button>';
   }
+  if (ed && !active(n)) acts += '<button class="btn" data-a="inhd">' + ic('file') + 'In hợp đồng</button>';
   if (ed && !active(n)) acts += '<button class="btn ok" data-a="nhanlai">' + ic('undo') + 'Nhận lại làm việc</button><button class="btn" data-a="sua">' + ic('edit') + 'Sửa</button>';
   if (isAdmin()) acts += '<button class="btn bad ghost" data-a="xoa" title="Xóa vĩnh viễn">' + ic('trash') + 'Xóa</button>';
   var mgr = n.quan_ly_id ? nvName(n.quan_ly_id) : '';
@@ -115,7 +116,7 @@ TABS.info = function (el, n) {
     sec('Thông tin cá nhân', [['Họ và tên', esc(n.ho_ten)], ['Giới tính', esc(n.gioi_tinh)], ['Ngày sinh', vd(n.ngay_sinh) + (n.ngay_sinh ? ' (' + age(n.ngay_sinh) + ' tuổi)' : '')], ['Số CCCD', esc(n.cccd)], ['Ngày cấp', vd(n.ngay_cap)], ['Nơi cấp', esc(n.noi_cap)], ['Dân tộc', esc(n.dan_toc)], ['Nguyên quán', esc(n.nguyen_quan)], ['Địa chỉ thường trú', esc(n.dia_chi)], ['Mã số thuế', esc(n.mst)], ['Số BHXH', esc(n.bhxh)], ['Trình độ', esc(n.trinh_do) + (n.chuyen_nganh ? ' – ' + esc(n.chuyen_nganh) : '')]]) +
     sec('Liên hệ & ngân hàng', [['Điện thoại', n.dien_thoai ? '<a href="tel:' + esc(n.dien_thoai) + '">' + esc(n.dien_thoai) + '</a>' : ''], ['Email', n.email ? '<a href="mailto:' + esc(n.email) + '">' + esc(n.email) + '</a>' : ''], ['Số tài khoản', esc(n.so_tk) + (n.ngan_hang ? ' – ' + esc(n.ngan_hang) : '')]]) +
     sec('Công việc', [['Chi nhánh', esc(cnName(n.chi_nhanh_id))], ['Phòng ban', esc(pbName(n.phong_ban_id))], ['Chức danh', esc(cdName(n.chuc_danh_id))], ['Cấp trên trực tiếp', esc(nvName(n.quan_ly_id))], ['Điểm làm việc', esc(n.diem_lam_viec)], ['Ngày vào ngành', vd(n.ngay_vao_nganh)], ['Ngày vào làm', vd(n.ngay_vao_lam) + (n.ngay_vao_lam ? ' (' + yearsMonths(n.ngay_vao_lam) + ')' : '')],
-      ['Hợp đồng hiện tại', esc(lhdName(n.loai_hd_id)) + (n.so_hd ? ' số ' + esc(n.so_hd) : '')], ['Thời hạn HĐ', n.ngay_bd_hd ? vd(n.ngay_bd_hd) + ' → ' + (vd(n.ngay_kt_hd) || 'không xác định') : ''],
+      ['Hợp đồng hiện tại', esc(lhdName(n.loai_hd_id)) + (n.so_hd ? ' số ' + esc(n.so_hd) : '')], ['Thời hạn HĐ', n.ngay_bd_hd ? vd(n.ngay_bd_hd) + ' → ' + (vd(n.ngay_kt_hd) || 'không xác định') : ''], (function () { var r = mauForNV(n); return role() === 'NHAN_VIEN' ? null : ['Mẫu hợp đồng', r ? esc(mauName(r.id)) + (r.auto ? ' <span class="chip pri">gợi ý</span>' : '') : '<span class="muted">Chưa gán</span>']; })(),
       hide ? null : ['Lương', money(n.luong)], hide ? null : ['Phụ cấp', money(n.phu_cap)], ['Phép năm ' + (p.nam || ''), p.quy !== undefined ? 'Quỹ ' + p.quy + ' · đã nghỉ ' + p.da_dung + ' · <b>còn ' + p.con_lai + '</b>' : '']]) +
     (n.dang_vien || n.so_the_dang ? sec('Đảng viên', [['Tình trạng', esc(n.dang_vien)], ['Số thẻ', esc(n.so_the_dang)], ['Ngày vào Đảng', vd(n.ngay_vao_dang)], ['Ngày chính thức', vd(n.ngay_chinh_thuc_dang)]]) : '') +
     (n.trang_thai === 'Nghỉ việc' ? sec('Nghỉ việc', [['Ngày nghỉ', vd(n.ngay_nghi)], ['Hình thức', esc(n.loai_nghi)], ['Lý do', esc(n.ly_do_nghi)]]) : '') +
@@ -180,6 +181,7 @@ function nvForm(n) {
     fld('Chi nhánh', 'chi_nhanh_id', '', 'select', { req: 1, opts: opt(sc, n.chi_nhanh_id, '— Chọn —') }) + fld('Phòng ban / Bộ phận', 'phong_ban_id', '', 'select', { opts: opt(d.phongBan, n.phong_ban_id, '—') }) + fld('Chức danh', 'chuc_danh_id', '', 'select', { opts: opt(d.chucDanh, n.chuc_danh_id, '—') }) +
     fld('Cấp trên trực tiếp', 'quan_ly_id', '', 'select', { w: 'w2', opts: opt(mgrs, n.quan_ly_id, '— Không có (cấp cao nhất) —', function (x) { return x.ho_ten + ' – ' + (cdName(x.chuc_danh_id) || '') + ' (' + x.ma_nv + ')'; }) }) + fld('Điểm làm việc', 'diem_lam_viec', n.diem_lam_viec) +
     fld('Ngày vào ngành', 'ngay_vao_nganh', n.ngay_vao_nganh, 'date') + fld('Ngày vào làm', 'ngay_vao_lam', n.ngay_vao_lam, 'date', { hint: 'Dùng để tính thâm niên & phép năm' }) +
+    ((S.data.mauHD || []).length ? fld('Mẫu hợp đồng (để in)', 'mau_hd_id', '', 'select', { opts: opt(S.data.mauHD, n.mau_hd_id, '— Tự động theo gợi ý —') }) : '') +
     (isNew ? '' : fld('Trạng thái', 'trang_thai', '', 'select', { opts: opt(d.trangThai.filter(function (t) { return t !== 'Nghỉ việc' || n.trang_thai === 'Nghỉ việc'; }), n.trang_thai) })) + '</div></fieldset>' +
     '<fieldset class="fs"><legend>Hợp đồng & lương' + (isNew ? '' : ' hiện tại') + '</legend>' +
       (isNew ? '' : '<div class="alert info small">Đang ký: <b>' + esc(lhdName(n.loai_hd_id) || 'chưa có hợp đồng') + '</b>' + (n.ngay_bd_hd ? ' từ ' + vd(n.ngay_bd_hd) : '') + (n.ngay_kt_hd ? ' đến ' + vd(n.ngay_kt_hd) : (n.loai_hd_id ? ' (không xác định thời hạn)' : '')) + '. Sửa ở đây để <b>điều chỉnh thông tin</b> hợp đồng hiện tại; ký hợp đồng mới / gia hạn nên dùng nút <b>Ký HĐ</b>, <b>Gia hạn</b>.</div>') +
@@ -237,6 +239,7 @@ function applyLocalNV(nv) {
 /* ================= THAO TÁC HỒ SƠ ================= */
 var NV_ACT = {
   sua: function (n) { nvForm(n); },
+  inhd: function (n) { printModal(n); },
   chinhthuc: function (n) {
     var l = S.data.loaiHopDong.filter(function (x) { return String(x.thu_viec) !== '1'; })[0];
     contractModal(n, 'Ký chính thức', l ? l.id : '', n.ngay_kt_hd ? addDays(n.ngay_kt_hd, 1) : S.data.today);

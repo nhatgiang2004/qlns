@@ -135,7 +135,14 @@ Biểu tượng nằm trong `web/icons/`. Muốn đổi màu biểu tượng: s�
 
   Chưa cấu hình thì workflow tự bỏ qua (chỉ cảnh báo), bạn vẫn có thể dán tay 3 tệp trong `apps-script/` như mục 1.
 
-## 13. Khắc phục sự cố
+## 13. Mẫu hợp đồng (in ký lại hợp đồng)
+- Menu **Nhân sự → Mẫu hợp đồng**. Quản trị bấm **Nạp mẫu có sẵn** để thêm 3 mẫu BĐ-VHX năm 2026 (Nhân viên VHX 1; VHX ghép Phát xã; Phát xã kiêm VHX – Nhân viên 2).
+- **Sửa mẫu**: sửa trực tiếp như Word (đậm, căn lề, ngắt trang…), chèn *trường tự điền* như `{{ho_ten}}`, `{{HO_TEN}}` (in hoa), `{{cccd}}`, `{{ngay_bd_hd}}`, `{{luong_chu}}`… hoặc **Từ tệp Word** (.docx) để thay nội dung — app tự nhận diện các chỗ "……" quen thuộc thành trường.
+- **Nhân viên nào dùng mẫu nào**: bấm **Nhân viên áp dụng** để gán; hoặc đặt *Gợi ý tự động* theo chức danh / phòng ban / loại HĐ trong trình sửa mẫu. Cũng chọn được ở ô "Mẫu hợp đồng" khi Sửa hồ sơ.
+- **In**: trong hồ sơ nhân viên bấm **In hợp đồng** (chọn ngày ký, số HĐ, thời hạn; sửa được trước khi in; **In** hoặc **Tải Word**). In nhiều người: nút **In hàng loạt** ở từng mẫu (đánh số HĐ tự động, có thể ghi nhận luôn là ký lại hợp đồng).
+- Khai báo thông tin **Bên A** (người đại diện, chức vụ, tài khoản, địa chỉ, điện thoại, fax, MST, địa danh) trong **Cấu hình** để in đầy đủ. Chỗ thiếu dữ liệu sẽ in dấu chấm để điền tay.
+
+## 14. Khắc phục sự cố
 
 - **Quên mật khẩu admin** → menu *🧑‍💼 Nhân sự → Đặt lại mật khẩu admin* (về `admin123`).
 - **Báo "Hệ thống đang bận"** → nhiều người lưu cùng lúc, thử lại sau vài giây.

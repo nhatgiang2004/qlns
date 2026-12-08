@@ -172,7 +172,7 @@ function GRID() { return TH.dark ? 'rgba(255,255,255,.07)' : '#eef2f7'; }
  * 1) Chạy trong Apps Script  → google.script.run
  * 2) Chạy trên GitHub Pages  → fetch POST tới link /exec của Apps Script (config.js hoặc nhập ở màn hình đầu)
  * 3) Bản demo                → máy chủ giả trong trình duyệt */
-var APP_VERSION = '__APP_VERSION__', REQUIRED_API = 4;
+var APP_VERSION = '__APP_VERSION__', REQUIRED_API = 5;
 var IN_GAS = !!(window.google && google.script && google.script.run);
 function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function lsSet(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } }

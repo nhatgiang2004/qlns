@@ -1,9 +1,8 @@
 {
-  "version": "2026.12.08-1502",
+  "version": "2026.12.08-1521",
   "notes": [
-    "Sửa hồ sơ: hiện và sửa được loại hợp đồng đang ký, số HĐ, thời hạn, lương",
-    "Sửa hồ sơ xong hiện ngay dữ liệu mới, không bị mất khi máy chủ bận",
-    "Danh sách nhân viên nhóm theo phòng ban (đổi được: chi nhánh, chức danh)",
-    "Lịch sử công tác ghi đúng giá trị cũ → mới; nút Làm mới dữ liệu"
+    "Mẫu hợp đồng: Quản trị soạn/sửa mẫu (hoặc tải từ Word), gán mẫu cho từng nhân viên, gợi ý theo chức danh/phòng ban",
+    "In hợp đồng từ hồ sơ hoặc in hàng loạt, tải Word, ghi nhận ký lại",
+    "Cấu hình thêm thông tin Bên A cho hợp đồng"
   ]
 }

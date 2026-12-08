@@ -30,7 +30,7 @@ def wr(path, text):
         f.write(text)
 
 
-app = '\n'.join(rd('ui/app%d.js' % i) for i in range(0, 6)).replace('__APP_VERSION__', VERSION)
+app = '\n'.join(rd('ui/app%d.js' % i) for i in range(0, 7)).replace('__APP_VERSION__', VERSION)
 assert '<?' not in app, 'Không được có "<?" trong JS (Apps Script hiểu nhầm là scriptlet)'
 shell = rd('ui/shell.html')
 core = rd('Core.js').replace('__APP_VERSION__', VERSION)
@@ -87,8 +87,17 @@ banner = ('<style>.demo-pill{position:fixed;right:12px;bottom:12px;z-index:45;ba
           'padding:6px 12px;border-radius:30px;box-shadow:0 6px 18px -6px rgba(0,0,0,.4);opacity:.9}.demo-pill a{color:#fcd34d}'
           '@media(max-width:860px){.demo-pill{bottom:calc(76px + env(safe-area-inset-bottom,0px));right:auto;left:50%;transform:translateX(-50%);white-space:nowrap}}</style>'
           '<div class="demo-pill">BẢN DEMO · dữ liệu hư cấu · <a href="javascript:DEMO_RESET()">Khôi phục</a></div>')
+import glob
+demo_mau = []
+for i, f in enumerate(sorted(glob.glob(os.path.join(WEB, 'mau-hd', '*.html')))):
+    t = open(f, encoding='utf-8').read()
+    import re as _re
+    ten = (_re.search(r'<!-- ten: (.*?) -->', t) or [None, os.path.basename(f)])[1]
+    mo = (_re.search(r'<!-- mo_ta: (.*?) -->', t) or [None, ''])[1]
+    demo_mau.append({'ten': ten, 'mo_ta': mo, 'thu_tu': i + 1, 'noi_dung': _re.sub(r'<!--[\s\S]*?-->\n?', '', t)})
+demo_mau_js = '<script>window.DEMO_MAU = %s;</script>' % json.dumps(demo_mau, ensure_ascii=False).replace('</', '<\\/')
 demo = shell.replace('<!--WEBHEAD-->', '<link rel="icon" type="image/png" href="icons/favicon-64.png">') \
-            .replace('<!--DEMO-->', '<script>\n' + core + '\n' + rd('demo.js') + '\n</script>' + banner) \
+            .replace('<!--DEMO-->', demo_mau_js + '<script>\n' + core + '\n' + rd('demo.js') + '\n</script>' + banner) \
             .replace('/*__APPJS__*/', app)
 wr(os.path.join(WEB, 'demo.html'), demo)
 

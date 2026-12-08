@@ -9,7 +9,7 @@
  * ============================================================ */
 var HR = (function () {
   'use strict';
-  var APP_VERSION = '__APP_VERSION__', API_VERSION = 4;
+  var APP_VERSION = '__APP_VERSION__', API_VERSION = 5;
 
   var SCHEMA = {
     NhanVien: ['id', 'ma_nv', 'ho_ten', 'gioi_tinh', 'ngay_sinh', 'cccd', 'ngay_cap', 'noi_cap', 'mst', 'bhxh',
@@ -17,7 +17,7 @@ var HR = (function () {
       'so_the_dang', 'ngay_vao_dang', 'ngay_chinh_thuc_dang', 'so_tk', 'ngan_hang', 'chi_nhanh_id', 'phong_ban_id',
       'chuc_danh_id', 'quan_ly_id', 'diem_lam_viec', 'ngay_vao_nganh', 'ngay_vao_lam', 'trang_thai', 'loai_hd_id',
       'so_hd', 'ngay_bd_hd', 'ngay_kt_hd', 'luong', 'phu_cap', 'anh_url', 'ngay_nghi', 'loai_nghi', 'ly_do_nghi',
-      'ghi_chu', 'tao_luc', 'cap_nhat_luc'],
+      'ghi_chu', 'tao_luc', 'cap_nhat_luc', 'mau_hd_id'],
     ChiNhanh: ['id', 'ma', 'ten', 'dia_chi', 'dien_thoai', 'truong_id', 'thu_tu'],
     PhongBan: ['id', 'ma', 'ten', 'chi_nhanh_id', 'truong_id', 'thu_tu'],
     ChucDanh: ['id', 'ten', 'cap', 'luong_min', 'luong_max', 'mo_ta'],
@@ -31,6 +31,7 @@ var HR = (function () {
     BangCong: ['id', 'nv_id', 'thang', 'ngay', 'khoa', 'ghi_chu', 'cap_nhat_luc', 'nguoi_cap_nhat'],
     ChamCongLog: ['id', 'nv_id', 'ngay', 'gio_vao', 'gio_ra', 'vi_tri_vao', 'vi_tri_ra', 'ghi_chu'],
     TaiKhoan: ['id', 'ho_ten', 'vai_tro', 'pham_vi', 'nv_id', 'salt', 'hash', 'phai_doi_mk', 'khoa', 'lan_cuoi'],
+    MauHopDong: ['id', 'ten', 'mo_ta', 'chuc_danh_ids', 'phong_ban_ids', 'loai_hd_ids', 'nd1', 'nd2', 'nd3', 'nd4', 'nd5', 'nd6', 'thu_tu', 'cap_nhat_luc', 'nguoi_cap_nhat'],
     CauHinh: ['id', 'value', 'mo_ta']
   };
   var NUMERIC = { luong: 1, phu_cap: 1, so_thang: 1, so_ngay: 1, so_luong: 1, cap: 1, luong_min: 1, luong_max: 1, so_tien: 1, thu_tu: 1 };
@@ -62,6 +63,17 @@ var HR = (function () {
     cham_cong_mac_dinh: ['0', '1 = khi tạo bảng công, ngày không có dữ liệu được tính X (đi làm)'],
     gio_vao_chuan: ['07:30', 'Giờ vào chuẩn (để đánh dấu đi muộn)'],
     an_luong_chi_xem: ['0', '1 = ẩn lương với tài khoản Chỉ xem'],
+    don_vi_cap_tren: ['BƯU ĐIỆN TỈNH THANH HÓA', 'Hợp đồng – Tên đơn vị cấp trên (dòng đầu góc trái)'],
+    dia_danh: ['Thiệu Hóa', 'Hợp đồng – Địa danh ghi trước ngày ký (VD: Thiệu Hóa)'],
+    xung_ho_dai_dien: ['Ông', 'Hợp đồng – Bên A: Ông / Bà'],
+    dai_dien: ['', 'Hợp đồng – Bên A: họ tên người đại diện ký'],
+    chuc_vu_dai_dien: ['Giám đốc', 'Hợp đồng – Bên A: chức vụ người đại diện'],
+    so_tk_don_vi: ['', 'Hợp đồng – Bên A: số tài khoản'],
+    ngan_hang_don_vi: ['', 'Hợp đồng – Bên A: ngân hàng'],
+    dia_chi_don_vi: ['', 'Hợp đồng – Bên A: địa chỉ'],
+    dien_thoai_don_vi: ['', 'Hợp đồng – Bên A: điện thoại'],
+    fax_don_vi: ['', 'Hợp đồng – Bên A: fax'],
+    mst_don_vi: ['', 'Hợp đồng – Bên A: mã số thuế'],
     email_canh_bao: ['', 'Email nhận tóm tắt cảnh báo hằng ngày (phẩy) — cần cài trigger'],
     drive_folder_id: ['', 'ID thư mục Google Drive lưu tài liệu (trống = tự tạo)']
   };
@@ -242,7 +254,7 @@ var HR = (function () {
     ngay_chinh_thuc_dang: 'Ngày chính thức', so_tk: 'Số TK', ngan_hang: 'Ngân hàng', chi_nhanh_id: 'Chi nhánh', phong_ban_id: 'Phòng ban',
     chuc_danh_id: 'Chức danh', quan_ly_id: 'Cấp trên', diem_lam_viec: 'Điểm làm việc', ngay_vao_nganh: 'Ngày vào ngành', ngay_vao_lam: 'Ngày vào làm',
     trang_thai: 'Trạng thái', loai_hd_id: 'Loại HĐ', so_hd: 'Số HĐ', ngay_bd_hd: 'Ngày bắt đầu HĐ', ngay_kt_hd: 'Ngày hết hạn HĐ', luong: 'Lương',
-    phu_cap: 'Phụ cấp', anh_url: 'Ảnh', ngay_nghi: 'Ngày nghỉ việc', loai_nghi: 'Hình thức nghỉ', ly_do_nghi: 'Lý do nghỉ', ghi_chu: 'Ghi chú'
+    phu_cap: 'Phụ cấp', anh_url: 'Ảnh', mau_hd_id: 'Mẫu hợp đồng', ngay_nghi: 'Ngày nghỉ việc', loai_nghi: 'Hình thức nghỉ', ly_do_nghi: 'Lý do nghỉ', ghi_chu: 'Ghi chú'
   };
   function cleanNV(o) {
     var r = {};
@@ -341,7 +353,7 @@ var HR = (function () {
       user: publicUser(db.get('TaiKhoan', u.id) || u), today: env.today(), app_url: env.appUrl ? env.appUrl() : '', app_version: APP_VERSION, api_version: API_VERSION, config: cfg, roles: ROLES, kyHieu: KY_HIEU,
       trangThai: TRANG_THAI, loaiPhep: LOAI_PHEP, labels: LABELS,
       chiNhanh: db.all('ChiNhanh'), phongBan: db.all('PhongBan'), chucDanh: db.all('ChucDanh'), loaiHopDong: db.all('LoaiHopDong'),
-      dinhBien: db.all('DinhBien'), nhanVien: outNV, hopDong: hideSalary ? by('HopDong').map(function (h) { var o = Object.assign({}, h); o.luong = ''; o.phu_cap = ''; return o; }) : by('HopDong'),
+      dinhBien: db.all('DinhBien'), mauHD: u.vai_tro === 'NHAN_VIEN' ? [] : db.all('MauHopDong').map(mauMeta), nhanVien: outNV, hopDong: hideSalary ? by('HopDong').map(function (h) { var o = Object.assign({}, h); o.luong = ''; o.phu_cap = ''; return o; }) : by('HopDong'),
       lichSu: by('LichSu').map(function (r) { var o = Object.assign({}, r); delete o.du_lieu; if (hideSalary && r.loai === 'Điều chỉnh lương') { o.cu = '***'; o.moi = '***'; } return o; }),
       nghiPhep: nghiPhep, ktkl: by('KhenThuongKyLuat'), taiLieu: by('TaiLieu'),
       chamCongHomNay: u.nv_id ? (db.all('ChamCongLog').filter(function (r) { return r.nv_id === u.nv_id && r.ngay === env.today(); })[0] || null) : null
@@ -473,6 +485,16 @@ var HR = (function () {
     });
     if (Number(luong) !== Number(nv.luong || 0)) log(env, u, { nv_id: nv.id, ngay_hieu_luc: bd, loai: 'Điều chỉnh lương', noi_dung: 'Theo ' + kieu.toLowerCase(), cu: money(nv.luong), moi: money(luong), so_qd: soHd });
     return { ok: true, ngay_kt: kt, so_hd: soHd };
+  };
+  /** Ký lại hợp đồng cho nhiều nhân viên (in hàng loạt theo mẫu) */
+  A.kyHopDongNhieu = function (env, u, p) {
+    needRole(u, ['QUAN_TRI', 'NHAN_SU']);
+    var ok = 0, loi = [];
+    (p.items || []).forEach(function (it) {
+      try { A.kyHopDong(env, u, { nv_id: it.nv_id, loai_hd_id: it.loai_hd_id, ngay_bd: it.ngay_bd, ngay_kt: it.ngay_kt, so_hd: it.so_hd, kieu: p.kieu || 'Ký lại hợp đồng' }); ok++; }
+      catch (e) { loi.push((env.db.get('NhanVien', it.nv_id) || {}).ho_ten + ': ' + e.message); }
+    });
+    return { ok: true, count: ok, errors: loi };
   };
   A.xoaHopDong = function (env, u, p) {
     needRole(u, ['QUAN_TRI']); var h = env.db.get('HopDong', p.id); if (!h) throw err('Không tìm thấy');
@@ -815,6 +837,53 @@ var HR = (function () {
     cur.gio_ra = now; return { ok: true, row: cur };
   };
 
+  /* ----- mẫu hợp đồng ----- */
+  var MAU_CHUNK = 40000, MAU_PARTS = 6; // ô Google Sheets tối đa 50.000 ký tự → chia nhỏ nội dung
+  function mauMeta(r) {
+    return { id: r.id, ten: r.ten, mo_ta: r.mo_ta, chuc_danh_ids: r.chuc_danh_ids, phong_ban_ids: r.phong_ban_ids, loai_hd_ids: r.loai_hd_ids, thu_tu: r.thu_tu, cap_nhat_luc: r.cap_nhat_luc, kich_thuoc: [1, 2, 3, 4, 5, 6].reduce(function (s, i) { return s + String(r['nd' + i] || '').length; }, 0) };
+  }
+  A.getMauHD = function (env, u, p) {
+    if (u.vai_tro === 'NHAN_VIEN') throw err('Không có quyền.');
+    var ids = p.ids || [p.id], out = {};
+    ids.forEach(function (id) {
+      var r = env.db.get('MauHopDong', id); if (!r) return;
+      var m = mauMeta(r); m.noi_dung = [1, 2, 3, 4, 5, 6].map(function (i) { return r['nd' + i] || ''; }).join('');
+      out[id] = m;
+    });
+    if (p.id && !out[p.id]) throw err('Không tìm thấy mẫu hợp đồng.');
+    return p.id ? out[p.id] : out;
+  };
+  A.saveMauHD = function (env, u, p) {
+    needRole(u, ['QUAN_TRI']);
+    var o = p.row || {}, nd = String(o.noi_dung || '');
+    if (!normText(o.ten)) throw err('Nhập tên mẫu hợp đồng.');
+    if (nd.length > MAU_CHUNK * MAU_PARTS) throw err('Nội dung mẫu quá dài (tối đa ' + (MAU_CHUNK * MAU_PARTS / 1000) + ' nghìn ký tự).');
+    nd = nd.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi, ''); // không cho chèn mã chạy
+    var r = { ten: normText(o.ten), mo_ta: o.mo_ta || '', chuc_danh_ids: o.chuc_danh_ids || '', phong_ban_ids: o.phong_ban_ids || '', loai_hd_ids: o.loai_hd_ids || '', thu_tu: Number(o.thu_tu) || '', cap_nhat_luc: env.nowISO(), nguoi_cap_nhat: u.id };
+    for (var i = 1; i <= MAU_PARTS; i++) r['nd' + i] = nd.slice((i - 1) * MAU_CHUNK, i * MAU_CHUNK);
+    if (o.id && env.db.get('MauHopDong', o.id)) { env.db.update('MauHopDong', o.id, r); return { ok: true, id: o.id }; }
+    r.id = env.uid('MHD'); env.db.insert('MauHopDong', r); return { ok: true, id: r.id };
+  };
+  A.deleteMauHD = function (env, u, p) {
+    needRole(u, ['QUAN_TRI']);
+    if (!env.db.get('MauHopDong', p.id)) throw err('Không tìm thấy mẫu.');
+    env.db.all('NhanVien').forEach(function (n) { if (n.mau_hd_id === p.id) env.db.update('NhanVien', n.id, { mau_hd_id: '' }); });
+    env.db.remove('MauHopDong', p.id); return { ok: true };
+  };
+  /** Gán mẫu cho danh sách nhân viên (bỏ gán những người trước đây thuộc mẫu này nhưng không còn trong danh sách) */
+  A.ganMauHD = function (env, u, p) {
+    needRole(u, ['QUAN_TRI', 'NHAN_SU']);
+    if (p.mau_id && !env.db.get('MauHopDong', p.mau_id)) throw err('Không tìm thấy mẫu.');
+    var want = {}; (p.nv_ids || []).forEach(function (id) { want[id] = 1; });
+    var n = 0;
+    env.db.all('NhanVien').forEach(function (nv) {
+      if (!canSeeNV(u, nv)) return;
+      if (want[nv.id] && nv.mau_hd_id !== p.mau_id) { env.db.update('NhanVien', nv.id, { mau_hd_id: p.mau_id || '' }); n++; }
+      else if (!want[nv.id] && p.mau_id && nv.mau_hd_id === p.mau_id && p.thay_the) { env.db.update('NhanVien', nv.id, { mau_hd_id: '' }); n++; }
+    });
+    return { ok: true, count: n };
+  };
+
   /* ----- tài khoản & cấu hình ----- */
   A.saveTaiKhoan = function (env, u, p) {
     needRole(u, ['QUAN_TRI']);
@@ -877,7 +946,7 @@ var HR = (function () {
     return { ok: true };
   };
 
-  WRITE_ACTIONS = { saveNhanVien: 1, deleteNhanVien: 1, kyHopDong: 1, xoaHopDong: 1, dieuChuyen: 1, dieuChinhLuong: 1, huyThayDoi: 1, nghiViec: 1, nhanLai: 1, taoDonNghi: 1, duyetDonNghi: 1, huyDonNghi: 1, saveKTKL: 1, deleteKTKL: 1, saveTaiLieu: 1, deleteTaiLieu: 1, setAvatar: 1, saveDanhMuc: 1, deleteDanhMuc: 1, importNhanVien: 1, taoBangCong: 1, luuBangCong: 1, khoaBangCong: 1, chamCong: 1, saveTaiKhoan: 1, resetMatKhau: 1, deleteTaiKhoan: 1, taoTaiKhoanNV: 1, saveConfig: 1, changePassword: 1 };
+  WRITE_ACTIONS = { saveNhanVien: 1, deleteNhanVien: 1, kyHopDong: 1, xoaHopDong: 1, dieuChuyen: 1, dieuChinhLuong: 1, huyThayDoi: 1, nghiViec: 1, nhanLai: 1, taoDonNghi: 1, duyetDonNghi: 1, huyDonNghi: 1, saveKTKL: 1, deleteKTKL: 1, saveTaiLieu: 1, deleteTaiLieu: 1, setAvatar: 1, saveDanhMuc: 1, deleteDanhMuc: 1, importNhanVien: 1, taoBangCong: 1, luuBangCong: 1, khoaBangCong: 1, chamCong: 1, saveMauHD: 1, deleteMauHD: 1, ganMauHD: 1, kyHopDongNhieu: 1, saveTaiKhoan: 1, resetMatKhau: 1, deleteTaiKhoan: 1, taoTaiKhoanNV: 1, saveConfig: 1, changePassword: 1 };
 
   /** Điểm vào duy nhất */
   function handle(env, token, action, payload) {

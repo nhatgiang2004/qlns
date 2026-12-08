@@ -57,3 +57,19 @@ console.log(HR.contractEnd({so_thang:1},'2026-01-31'), HR.leaveQuota({phep_co_ba
   console.log('HIST', '|', ls.cu, '=>', ls.moi, '|', kh.cu, '=>', kh.moi, '|', nvL.cu);
   if (ls.cu === ls.moi || kh.cu === kh.moi || nvL.cu === 'Nghỉ việc') { console.error('FAIL history'); process.exit(1); }
 }
+// --- mẫu hợp đồng
+{
+  const big = '<p>' + 'x'.repeat(95000) + '{{ho_ten}}</p><script>alert(1)</script><p onclick="x()">a</p>';
+  const r = call(tok, 'saveMauHD', { row: { ten: 'Mẫu A', noi_dung: big, phong_ban_ids: 'PBx' } });
+  const g = call(tok, 'getMauHD', { id: r.id });
+  const nvIds = env.T.NhanVien.slice(0, 2).map(n => n.id);
+  const ga = call(tok, 'ganMauHD', { mau_id: r.id, nv_ids: nvIds, thay_the: true });
+  const kn = call(tok, 'kyHopDongNhieu', { items: env.T.NhanVien.filter(n => n.loai_hd_id && n.trang_thai !== 'Nghỉ việc').slice(0, 2).map(n => ({ nv_id: n.id, loai_hd_id: n.loai_hd_id, ngay_bd: '2027-01-01', ngay_kt: '2027-12-31', so_hd: '9/HĐ-BĐ' })) });
+  const b = call(tok, 'bootstrap', {});
+  console.log('MAU', g.noi_dung.length, /script|onclick/.test(g.noi_dung), ga.count, kn.count, b.mauHD.length, b.mauHD[0].kich_thuoc, env.db.get('NhanVien', nvIds[0]).mau_hd_id === r.id);
+  if (g.noi_dung.indexOf('{{ho_ten}}') < 0 || /script|onclick/.test(g.noi_dung) || ga.count !== 2 || kn.count !== 2 || b.mauHD[0].noi_dung) { console.error('FAIL mau'); process.exit(1); }
+  const nvTok = HR.handle(env, null, 'login', { username: 'nv0001', password: 'abcdef' }).data.token;
+  console.log('NV cannot save tpl:', HR.handle(env, nvTok, 'saveMauHD', { row: { ten: 'x' } }).error);
+  call(tok, 'deleteMauHD', { id: r.id });
+  if (env.db.get('NhanVien', nvIds[0]).mau_hd_id) { console.error('FAIL delete'); process.exit(1); }
+}
