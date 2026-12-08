@@ -119,6 +119,11 @@ function makeEnv_() {
       remove: function (tok) { cacheSvc.remove('tok_' + tok); PropertiesService.getScriptProperties().deleteProperty('rem_' + tok); }
     },
     upload: function (file, folderName) { return uploadToDrive_(db, file, folderName); },
+    withLock: function (fn) {
+      var l = LockService.getScriptLock();
+      if (!l.tryLock(5000)) return; // bận: lần sau sẽ áp dụng
+      try { fn(); } finally { l.releaseLock(); }
+    },
     appUrl: function () { try { return ScriptApp.getService().getUrl() || ''; } catch (e) { return ''; } }
   };
 }
@@ -131,6 +136,9 @@ function cleanupSessions_() {
 
 function cell_(v, col) {
   if (v instanceof Date) return Utilities.formatDate(v, TZ, 'yyyy-MM-dd');
+  if (typeof v === 'string' && v && col.indexOf('ngay_') === 0 && !/^\d{4}-\d{2}-\d{2}$/.test(v)) {
+    var nd = HR.normDate(v); if (nd && nd !== 'INVALID') return nd; // ngày gõ tay trên Sheet, VD 12/11/1975
+  }
   if (HR.NUMERIC[col]) return v === '' ? '' : Number(v);
   return v === null || v === undefined ? '' : String(v);
 }

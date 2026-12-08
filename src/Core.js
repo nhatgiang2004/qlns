@@ -188,7 +188,7 @@ var HR = (function () {
     needRole(u, ['QUAN_TRI', 'NHAN_SU']);
     var nv = env.db.get('NhanVien', nvId); if (!nv) throw err('Không tìm thấy nhân viên.');
     if (!canSeeNV(u, nv)) throw err('Nhân viên này không thuộc chi nhánh bạn quản lý.');
-    return nv;
+    return Object.assign({}, nv); // bản sao: giữ giá trị cũ để ghi lịch sử
   }
 
   /* ---------------- lịch sử ---------------- */
@@ -321,7 +321,8 @@ var HR = (function () {
   };
 
   A.bootstrap = function (env, u) {
-    applyPending(env);
+    // Áp dụng thay đổi đến ngày hiệu lực (cần khóa ghi); việc đọc dữ liệu không phải chờ khóa
+    if (env.withLock) env.withLock(function () { applyPending(env); }); else applyPending(env);
     var cfg = cfgOf(env), db = env.db, year = +env.today().slice(0, 4);
     var allNV = db.all('NhanVien');
     var nvs = allNV.filter(function (n) { return canSeeNV(u, n); });
@@ -361,6 +362,7 @@ var HR = (function () {
     var all = env.db.all('NhanVien');
     var data = cleanNV(p.nv || {}), isNew = !p.nv.id;
     var old = isNew ? null : env.db.get('NhanVien', p.nv.id);
+    if (old) old = Object.assign({}, old); // bản sao giá trị cũ (bản trong bộ nhớ sẽ bị cập nhật)
     if (!isNew && !old) throw err('Không tìm thấy nhân viên.');
     if (old && !canSeeNV(u, old)) throw err('Nhân viên này không thuộc phạm vi của bạn.');
     var merged = Object.assign({}, old || {}, data);
@@ -394,14 +396,36 @@ var HR = (function () {
     }
     // cập nhật: ghi lịch sử các trường thay đổi
     var changes = [], tracked = { chi_nhanh_id: 'ChiNhanh', phong_ban_id: 'PhongBan', chuc_danh_id: 'ChucDanh', quan_ly_id: 'NhanVien', loai_hd_id: 'LoaiHopDong' };
-    var nameOf = function (k, v) { if (!v) return '(trống)'; if (tracked[k]) { var r = env.db.get(tracked[k], v); return r ? (r.ten || r.ho_ten) : v; } return DATE_FIELDS.indexOf(k) >= 0 ? vnDate(v) : String(v); };
+    var nameOf = function (k, v) { if (!v) return '(trống)'; if (tracked[k]) { var r = env.db.get(tracked[k], v); return r ? (r.ten || r.ho_ten) : v; } return DATE_FIELDS.indexOf(k) >= 0 ? vnDate(v) : (k === 'luong' || k === 'phu_cap') ? money(v) : String(v); };
     var patch = {};
     Object.keys(data).forEach(function (k) {
       if (String(old[k] === undefined ? '' : old[k]) !== String(data[k] === undefined ? '' : data[k])) { patch[k] = data[k]; changes.push(k); }
     });
-    if (!changes.length) return { ok: true, id: old.id, unchanged: true };
+    if (!changes.length) return { ok: true, id: old.id, unchanged: true, nv: env.db.get('NhanVien', old.id) };
     patch.cap_nhat_luc = now;
+    // Đổi loại HĐ sang/khỏi thử việc → cập nhật trạng thái tương ứng
+    if (patch.loai_hd_id !== undefined && patch.trang_thai === undefined && old.trang_thai !== 'Nghỉ việc' && old.trang_thai !== 'Tạm nghỉ') {
+      var nl = env.db.get('LoaiHopDong', patch.loai_hd_id);
+      if (nl) patch.trang_thai = String(nl.thu_viec) === '1' ? 'Thử việc' : 'Đang làm việc';
+    }
+    // Đổi loại HĐ / ngày bắt đầu mà không gửi ngày hết hạn → tự tính lại
+    if ((patch.loai_hd_id !== undefined || patch.ngay_bd_hd !== undefined) && patch.ngay_kt_hd === undefined && merged.loai_hd_id && merged.ngay_bd_hd) {
+      patch.ngay_kt_hd = contractEnd(env.db.get('LoaiHopDong', merged.loai_hd_id), merged.ngay_bd_hd);
+    }
     env.db.update('NhanVien', old.id, patch);
+    // Đồng bộ thông tin vào hợp đồng đang hiệu lực (hoặc tạo mới nếu chưa có)
+    var hdKeys = ['loai_hd_id', 'so_hd', 'ngay_bd_hd', 'ngay_kt_hd', 'luong', 'phu_cap'];
+    if (hdKeys.some(function (k) { return patch[k] !== undefined; })) {
+      var cur = env.db.get('NhanVien', old.id);
+      var hd = env.db.all('HopDong').filter(function (h) { return h.nv_id === old.id && h.trang_thai === 'Hiệu lực'; })[0];
+      var hp = { loai_hd_id: cur.loai_hd_id, so_hd: cur.so_hd, ngay_bd: cur.ngay_bd_hd, ngay_kt: cur.ngay_kt_hd, luong: cur.luong, phu_cap: cur.phu_cap };
+      if (hd) env.db.update('HopDong', hd.id, hp);
+      else if (cur.loai_hd_id && cur.ngay_bd_hd) {
+        if (!cur.so_hd) { hp.so_hd = nextSoHD(env, cur.ngay_bd_hd); env.db.update('NhanVien', old.id, { so_hd: hp.so_hd }); }
+        hp.id = env.uid('HD'); hp.nv_id = old.id; hp.trang_thai = 'Hiệu lực'; hp.ghi_chu = 'Cập nhật từ hồ sơ'; hp.tao_luc = now; hp.nguoi_tao = u.id;
+        env.db.insert('HopDong', hp);
+      }
+    }
     var important = changes.filter(function (k) { return ['chi_nhanh_id', 'phong_ban_id', 'chuc_danh_id', 'luong', 'phu_cap', 'trang_thai', 'quan_ly_id', 'loai_hd_id'].indexOf(k) >= 0; });
     log(env, u, {
       nv_id: old.id, loai: important.length ? 'Cập nhật công tác' : 'Cập nhật hồ sơ',
@@ -409,7 +433,7 @@ var HR = (function () {
       cu: important.map(function (k) { return (LABELS[k] || k) + ': ' + nameOf(k, old[k]); }).join('; '),
       moi: important.map(function (k) { return (LABELS[k] || k) + ': ' + nameOf(k, data[k]); }).join('; ')
     });
-    return { ok: true, id: old.id };
+    return { ok: true, id: old.id, nv: env.db.get('NhanVien', old.id) };
   };
   A.deleteNhanVien = function (env, u, p) {
     needRole(u, ['QUAN_TRI']);
@@ -853,7 +877,7 @@ var HR = (function () {
     return { ok: true };
   };
 
-  WRITE_ACTIONS = { saveNhanVien: 1, deleteNhanVien: 1, kyHopDong: 1, xoaHopDong: 1, dieuChuyen: 1, dieuChinhLuong: 1, huyThayDoi: 1, nghiViec: 1, nhanLai: 1, taoDonNghi: 1, duyetDonNghi: 1, huyDonNghi: 1, saveKTKL: 1, deleteKTKL: 1, saveTaiLieu: 1, deleteTaiLieu: 1, setAvatar: 1, saveDanhMuc: 1, deleteDanhMuc: 1, importNhanVien: 1, taoBangCong: 1, luuBangCong: 1, khoaBangCong: 1, chamCong: 1, saveTaiKhoan: 1, resetMatKhau: 1, deleteTaiKhoan: 1, taoTaiKhoanNV: 1, saveConfig: 1, changePassword: 1, login: 1, bootstrap: 1 };
+  WRITE_ACTIONS = { saveNhanVien: 1, deleteNhanVien: 1, kyHopDong: 1, xoaHopDong: 1, dieuChuyen: 1, dieuChinhLuong: 1, huyThayDoi: 1, nghiViec: 1, nhanLai: 1, taoDonNghi: 1, duyetDonNghi: 1, huyDonNghi: 1, saveKTKL: 1, deleteKTKL: 1, saveTaiLieu: 1, deleteTaiLieu: 1, setAvatar: 1, saveDanhMuc: 1, deleteDanhMuc: 1, importNhanVien: 1, taoBangCong: 1, luuBangCong: 1, khoaBangCong: 1, chamCong: 1, saveTaiKhoan: 1, resetMatKhau: 1, deleteTaiKhoan: 1, taoTaiKhoanNV: 1, saveConfig: 1, changePassword: 1 };
 
   /** Điểm vào duy nhất */
   function handle(env, token, action, payload) {

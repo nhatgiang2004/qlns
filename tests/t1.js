@@ -41,3 +41,19 @@ console.log(JSON.stringify(call(tok,'importNhanVien',{rows:[{ho_ten:'Lê E',chi_
 console.log(env.T.NhanVien.map(n=>[n.ma_nv,n.ho_ten,n.trang_thai,n.ngay_kt_hd].join('|')));
 console.log(env.T.LichSu.map(l=>l.loai+':'+l.noi_dung+' ['+l.trang_thai+']').join('\n'));
 console.log(HR.contractEnd({so_thang:1},'2026-01-31'), HR.leaveQuota({phep_co_ban:'12',tham_nien_so_nam:'5',tham_nien_so_ngay:'1'},{ngay_vao_lam:'2026-07-01'},2026,{},'2026-11-19'));
+// --- sửa thông tin HĐ ngay trong hồ sơ (dữ liệu cũ chưa có HĐ)
+{
+  const id = env.T.NhanVien.find(n => n.ho_ten === 'Lê E').id;
+  const r = call(tok, 'saveNhanVien', { nv: { id, loai_hd_id: 'LHD2', ngay_bd_hd: '2026-03-01', luong: 7000000 } });
+  const n = env.db.get('NhanVien', id), hds = env.T.HopDong.filter(h => h.nv_id === id);
+  console.log('EDIT-HD', r.nv.loai_hd_id, n.trang_thai, n.ngay_kt_hd, hds.map(h => [h.loai_hd_id, h.ngay_bd, h.ngay_kt, h.luong, h.trang_thai].join('|')).join(' ; '));
+  if (n.ngay_kt_hd !== '2027-02-28' || n.trang_thai !== 'Đang làm việc' || !hds.some(h => h.trang_thai === 'Hiệu lực' && h.loai_hd_id === 'LHD2' && h.luong === 7000000)) { console.error('FAIL edit-hd'); process.exit(1); }
+}
+// --- lịch sử ghi đúng giá trị cũ → mới
+{
+  const ls = env.T.LichSu.filter(l => l.loai === 'Cập nhật công tác').pop();
+  const kh = env.T.LichSu.filter(l => l.loai === 'Ký chính thức').pop();
+  const nvL = env.T.LichSu.filter(l => l.loai === 'Nghỉ việc').pop();
+  console.log('HIST', '|', ls.cu, '=>', ls.moi, '|', kh.cu, '=>', kh.moi, '|', nvL.cu);
+  if (ls.cu === ls.moi || kh.cu === kh.moi || nvL.cu === 'Nghỉ việc') { console.error('FAIL history'); process.exit(1); }
+}

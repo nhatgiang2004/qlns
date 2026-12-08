@@ -1,11 +1,12 @@
 /* ================= DANH SÁCH NHÂN VIÊN ================= */
-var NVF = { q: '', pb: '', cd: '', tt: 'active', lhd: '' };
+var NVF = { q: '', pb: '', cd: '', tt: 'active', lhd: '', grp: (function () { try { return localStorage.getItem('hr_nv_grp') || 'pb'; } catch (e) { return 'pb'; } })(), closed: {} };
 VIEWS.nv = function (v, args) {
   if (args[0] === 'moi') return nvForm(null);
   if (args[0]) return VIEWS.nvDetail(v, args[0], args[1]);
   var d = S.data;
   v.innerHTML = '<div class="ph"><h1>Hồ sơ nhân viên</h1><div class="acts">' + (canEdit() ? '<button class="btn pri" id="add">' + ic('plus') + 'Thêm nhân viên</button>' : '') + '<button class="btn" id="exp">' + ic('download') + 'Xuất Excel</button></div></div>' +
-    '<div class="toolbar"><input type="search" id="q" placeholder="Tìm tên, mã NV, SĐT, CCCD, email…" value="' + esc(NVF.q) + '">' + cnFilterSelect() +
+    '<div class="toolbar"><input type="search" id="q" placeholder="Tìm tên, mã NV, SĐT, CCCD, email…" value="' + esc(NVF.q) + '">' +
+    '<select id="fgr" title="Nhóm danh sách">' + opt([{ id: 'pb', ten: 'Nhóm theo phòng ban' }, { id: 'cn', ten: 'Nhóm theo chi nhánh' }, { id: 'cd', ten: 'Nhóm theo chức danh' }, { id: '', ten: 'Không nhóm' }], NVF.grp) + '</select>' + cnFilterSelect() +
     '<select id="fpb">' + opt(d.phongBan, NVF.pb, 'Tất cả phòng ban') + '</select>' +
     '<select id="fcd">' + opt(d.chucDanh, NVF.cd, 'Tất cả chức danh') + '</select>' +
     '<select id="flhd">' + opt(d.loaiHopDong, NVF.lhd, 'Mọi loại HĐ') + '</select>' +
@@ -14,17 +15,34 @@ VIEWS.nv = function (v, args) {
   var draw = function () {
     var list = filterNV();
     $('#cnt').textContent = list.length + ' nhân viên';
-    $('#tb').innerHTML = '<thead><tr><th>Nhân viên</th><th>Chức danh</th><th>Chi nhánh / Phòng ban</th><th>Điện thoại</th><th>Hợp đồng</th><th>Hết hạn</th><th>Trạng thái</th></tr></thead><tbody>' +
-      (list.slice(0, 500).map(function (n) {
+    var head = '<thead><tr><th>Nhân viên</th><th>Chức danh</th><th>Chi nhánh / Phòng ban</th><th>Điện thoại</th><th>Hợp đồng</th><th>Hết hạn</th><th>Trạng thái</th></tr></thead><tbody>';
+    var row = function (n) {
         var left = n.ngay_kt_hd ? diffDays(d.today, n.ngay_kt_hd) : null;
         var exp = n.ngay_kt_hd ? '<span class="chip ' + (active(n) ? (left < 0 ? 'bad' : left <= (n.trang_thai === 'Thử việc' ? +d.config.canh_bao_tv_ngay : +d.config.canh_bao_hd_ngay) ? 'warn' : '') : '') + '">' + vd(n.ngay_kt_hd) + '</span>' : '<span class="muted small">' + (n.loai_hd_id ? 'Không thời hạn' : '—') + '</span>';
         return '<tr class="clk" data-id="' + n.id + '"><td class="first"><div class="person">' + avatar(n) + '<div><div class="nm">' + esc(n.ho_ten) + '</div><div class="small muted">' + esc(n.ma_nv) + (n.ngay_sinh ? ' · ' + age(n.ngay_sinh) + ' tuổi' : '') + '</div></div></div></td>' +
           '<td data-l="Chức danh">' + esc(cdName(n.chuc_danh_id)) + '</td><td data-l="Đơn vị">' + esc(cnName(n.chi_nhanh_id)) + '<div class="small muted">' + esc(pbName(n.phong_ban_id)) + '</div></td>' +
           '<td data-l="Điện thoại">' + (n.dien_thoai ? '<a href="tel:' + esc(n.dien_thoai) + '" onclick="event.stopPropagation()">' + esc(n.dien_thoai) + '</a>' : '') + '</td><td data-l="Hợp đồng" class="small">' + esc(lhdName(n.loai_hd_id)) + '</td><td data-l="Hết hạn">' + exp + '</td><td data-l="Trạng thái">' + ttChip(n.trang_thai) + '</td></tr>';
-      }).join('') || '<tr><td colspan="7" class="empty">Không có nhân viên phù hợp</td></tr>') + '</tbody>';
+    };
+    var gk = { pb: ['phong_ban_id', pbName, 'Chưa xếp phòng ban'], cn: ['chi_nhanh_id', cnName, 'Chưa xếp chi nhánh'], cd: ['chuc_danh_id', cdName, 'Chưa có chức danh'] }[NVF.grp];
+    var rows = '';
+    if (!list.length) rows = '<tr><td colspan="7" class="empty">Không có nhân viên phù hợp</td></tr>';
+    else if (!gk) rows = list.slice(0, 500).map(row).join('');
+    else {
+      var groups = {}, order = [];
+      list.forEach(function (n) { var k = n[gk[0]] || ''; if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(n); });
+      order.sort(function (a, b) { if (!a) return 1; if (!b) return -1; return (gk[1](a) || '').localeCompare(gk[1](b) || '', 'vi'); });
+      rows = order.map(function (k) {
+        var key = NVF.grp + ':' + k, closed = NVF.closed[key], g = groups[k];
+        return '<tr class="grp' + (closed ? ' closed' : '') + '" data-g="' + esc(key) + '"><td colspan="7"><span class="gt">' + ic('chevron', 16) + esc(gk[1](k) || gk[2]) + '</span><span class="chip">' + g.length + ' người</span></td></tr>' +
+          (closed ? '' : g.map(row).join(''));
+      }).join('');
+    }
+    $('#tb').innerHTML = head + rows + '</tbody>';
+    $$('#tb tr.grp').forEach(function (tr) { tr.onclick = function () { NVF.closed[tr.dataset.g] = !NVF.closed[tr.dataset.g]; draw(); }; });
     $$('#tb tr.clk').forEach(function (tr) { tr.onclick = function () { go('nv/' + tr.dataset.id); }; });
   };
   var t; $('#q').oninput = function (e) { clearTimeout(t); t = setTimeout(function () { NVF.q = e.target.value; draw(); }, 150); };
+  $('#fgr').onchange = function (e) { NVF.grp = e.target.value; try { localStorage.setItem('hr_nv_grp', NVF.grp); } catch (x) { } draw(); };
   [['fpb', 'pb'], ['fcd', 'cd'], ['ftt', 'tt'], ['flhd', 'lhd']].forEach(function (p) { $('#' + p[0]).onchange = function (e) { NVF[p[1]] = e.target.value; draw(); }; });
   bindCN('fCN', draw);
   if ($('#add')) $('#add').onclick = function () { nvForm(null); };
@@ -163,28 +181,36 @@ function nvForm(n) {
     fld('Cấp trên trực tiếp', 'quan_ly_id', '', 'select', { w: 'w2', opts: opt(mgrs, n.quan_ly_id, '— Không có (cấp cao nhất) —', function (x) { return x.ho_ten + ' – ' + (cdName(x.chuc_danh_id) || '') + ' (' + x.ma_nv + ')'; }) }) + fld('Điểm làm việc', 'diem_lam_viec', n.diem_lam_viec) +
     fld('Ngày vào ngành', 'ngay_vao_nganh', n.ngay_vao_nganh, 'date') + fld('Ngày vào làm', 'ngay_vao_lam', n.ngay_vao_lam, 'date', { hint: 'Dùng để tính thâm niên & phép năm' }) +
     (isNew ? '' : fld('Trạng thái', 'trang_thai', '', 'select', { opts: opt(d.trangThai.filter(function (t) { return t !== 'Nghỉ việc' || n.trang_thai === 'Nghỉ việc'; }), n.trang_thai) })) + '</div></fieldset>' +
-    (isNew ? '<fieldset class="fs"><legend>Hợp đồng & lương</legend><div class="fg">' +
-      fld('Loại hợp đồng', 'loai_hd_id', '', 'select', { opts: opt(d.loaiHopDong, n.loai_hd_id, '— Chưa ký —') }) + fld('Ngày bắt đầu HĐ', 'ngay_bd_hd', d.today, 'date') + fld('Ngày hết hạn (tự tính)', 'ngay_kt_hd', '', 'date', { attr: ' readonly', hint: '<span id="kth"></span>' }) +
-      fld('Số hợp đồng', 'so_hd', '', 'text', { ph: 'Để trống để tự sinh' }) + fld('Lương', 'luong', '', 'number', { attr: ' min="0" step="1000"', hint: '<span id="khung"></span>' }) + fld('Phụ cấp', 'phu_cap', '', 'number', { attr: ' min="0" step="1000"' }) + '</div></fieldset>'
-      : '<div class="alert info">Hợp đồng, lương, điều chuyển được thay đổi bằng các nút <b>Ký HĐ / Điều chỉnh lương / Điều chuyển</b> để hệ thống tự ghi lịch sử công tác.</div>') +
+    '<fieldset class="fs"><legend>Hợp đồng & lương' + (isNew ? '' : ' hiện tại') + '</legend>' +
+      (isNew ? '' : '<div class="alert info small">Đang ký: <b>' + esc(lhdName(n.loai_hd_id) || 'chưa có hợp đồng') + '</b>' + (n.ngay_bd_hd ? ' từ ' + vd(n.ngay_bd_hd) : '') + (n.ngay_kt_hd ? ' đến ' + vd(n.ngay_kt_hd) : (n.loai_hd_id ? ' (không xác định thời hạn)' : '')) + '. Sửa ở đây để <b>điều chỉnh thông tin</b> hợp đồng hiện tại; ký hợp đồng mới / gia hạn nên dùng nút <b>Ký HĐ</b>, <b>Gia hạn</b>.</div>') +
+      '<div class="fg">' +
+      fld('Loại hợp đồng', 'loai_hd_id', '', 'select', { opts: opt(d.loaiHopDong, n.loai_hd_id, '— Chưa ký —') }) + fld('Ngày bắt đầu HĐ', 'ngay_bd_hd', isNew ? d.today : n.ngay_bd_hd, 'date') + fld('Ngày hết hạn (tự tính, sửa được)', 'ngay_kt_hd', isNew ? '' : n.ngay_kt_hd, 'date', { hint: '<span id="kth"></span>' }) +
+      fld('Số hợp đồng', 'so_hd', isNew ? '' : n.so_hd, 'text', { ph: 'Để trống để tự sinh' }) +
+      (n.luong === '' && !isNew && role() === 'CHI_XEM' ? '' : fld('Lương', 'luong', isNew ? '' : n.luong, 'number', { attr: ' min="0" step="1000"', hint: '<span id="khung"></span>' }) + fld('Phụ cấp', 'phu_cap', isNew ? '' : n.phu_cap, 'number', { attr: ' min="0" step="1000"' })) + '</div></fieldset>' +
     '<fieldset class="fs"><legend>Đảng viên</legend><div class="fg">' + fld('Tình trạng', 'dang_vien', '', 'select', { opts: opt(['Đảng viên', 'Quần chúng'], n.dang_vien, '—') }) + fld('Số thẻ Đảng', 'so_the_dang', n.so_the_dang) + '<div></div>' + fld('Ngày vào Đảng', 'ngay_vao_dang', n.ngay_vao_dang, 'date') + fld('Ngày chính thức', 'ngay_chinh_thuc_dang', n.ngay_chinh_thuc_dang, 'date') + '</div></fieldset>' +
     fld('Ghi chú', 'ghi_chu', n.ghi_chu, 'textarea') + '</form>';
   var m = modal(isNew ? 'Thêm nhân viên mới' : 'Sửa hồ sơ: ' + n.ho_ten, body, [{ t: 'Hủy' }, {
     t: isNew ? 'Thêm nhân viên' : 'Lưu thay đổi', c: 'pri', f: function (m) {
-      var v = formData($('#nvf', m)); if (!isNew) { v.id = n.id; delete v.loai_hd_id; }
+      var v = formData($('#nvf', m)); if (!isNew) v.id = n.id;
       if (!v.ho_ten) { toast('Nhập họ tên', 'bad'); return false; }
       if (!v.chi_nhanh_id) { toast('Chọn chi nhánh', 'bad'); return false; }
-      return apiConfirm('saveNhanVien', { nv: v }).then(function (r) { toast(isNew ? 'Đã thêm ' + v.ho_ten + ' (' + r.ma_nv + ')' : 'Đã lưu', 'ok'); if (isNew) S.path = 'nv/' + r.id; return reload(); });
+      return apiConfirm('saveNhanVien', { nv: v }).then(function (r) {
+        toast(isNew ? 'Đã thêm ' + v.ho_ten + ' (' + r.ma_nv + ')' : (r.unchanged ? 'Không có thay đổi' : 'Đã lưu'), 'ok');
+        if (isNew) { S.path = 'nv/' + r.id; return reload(); }
+        if (r.nv) applyLocalNV(r.nv);   // hiện ngay dữ liệu mới, sau đó đồng bộ toàn bộ
+        reload().catch(function () { });
+      });
     }
   }], 'lg');
   var f = $('#nvf', m);
-  var upd = function () {
-    if (!isNew) return;
+  var upd = function (ev) {
     var l = d.M.lhd[f.loai_hd_id.value], e = contractEnd(l, f.ngay_bd_hd.value);
-    f.ngay_kt_hd.value = e; $('#kth', m).textContent = l ? (e ? (String(l.thu_viec) === '1' ? 'Hết thử việc ' : 'Hết hạn ') + vd(e) : 'Không xác định thời hạn') : '';
+    // tự tính ngày hết hạn khi thêm mới, hoặc khi người dùng đổi loại HĐ / ngày bắt đầu
+    if (isNew || (ev && (ev.target === f.loai_hd_id || ev.target === f.ngay_bd_hd))) f.ngay_kt_hd.value = e;
+    $('#kth', m).textContent = l ? (e ? (String(l.thu_viec) === '1' ? 'Hết thử việc ' : 'Hết hạn ') + vd(e) : 'Không xác định thời hạn') : '';
     var cd = d.M.cd[f.chuc_danh_id.value]; $('#khung', m).textContent = cd && (cd.luong_min || cd.luong_max) ? 'Khung: ' + money(cd.luong_min) + ' – ' + money(cd.luong_max) : '';
   };
-  ['loai_hd_id', 'ngay_bd_hd', 'chuc_danh_id'].forEach(function (k) { if (f[k]) f[k].addEventListener('change', upd); }); upd();
+  ['loai_hd_id', 'ngay_bd_hd', 'chuc_danh_id'].forEach(function (k) { if (f[k]) f[k].addEventListener('change', upd); }); upd(null);
   var dup = function () {
     var v = formData(f), w = [];
     [['dien_thoai', 'Số điện thoại', function (x) { return String(x).replace(/\D/g, ''); }], ['email', 'Email', function (x) { return String(x).trim().toLowerCase(); }], ['cccd', 'CCCD', function (x) { return String(x).replace(/\D/g, ''); }], ['ma_nv', 'Mã NV', function (x) { return String(x).trim(); }]].forEach(function (k) {
@@ -195,6 +221,17 @@ function nvForm(n) {
     $('#dupw', m).innerHTML = w.length ? '<div class="alert" style="margin-top:12px">' + ic('alert') + '' + w.map(esc).join('<br>' + ic('alert') + '') + '</div>' : '';
   };
   ['dien_thoai', 'email', 'cccd', 'ma_nv'].forEach(function (k) { f[k].addEventListener('blur', dup); });
+}
+
+/** Cập nhật 1 hồ sơ trong bộ nhớ và vẽ lại trang ngay (không chờ tải lại toàn bộ) */
+function applyLocalNV(nv) {
+  var d = S.data, old = d.M.nv[nv.id] || {};
+  var o = {}; for (var k in old) o[k] = old[k]; for (k in nv) o[k] = nv[k];
+  var i = d.nhanVien.findIndex(function (x) { return x.id === nv.id; });
+  if (i >= 0) d.nhanVien[i] = o; else d.nhanVien.push(o);
+  d.M.nv[nv.id] = o; if (d.M.db && d.M.db[nv.id]) { d.M.db[nv.id].ho_ten = o.ho_ten; d.M.db[nv.id].chuc_danh_id = o.chuc_danh_id; d.M.db[nv.id].chi_nhanh_id = o.chi_nhanh_id; }
+  try { d.alerts = computeAlerts(d); } catch (e) { }
+  route();
 }
 
 /* ================= THAO TÁC HỒ SƠ ================= */

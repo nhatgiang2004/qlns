@@ -97,8 +97,15 @@ function formData(el) {
   });
   return o;
 }
+function isoDate(v) {
+  if (!v) return ''; var s = String(v).trim(), m;
+  if ((m = s.match(/^(\d{4})-(\d{2})-(\d{2})/))) return m[1] + '-' + m[2] + '-' + m[3];
+  if ((m = s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/))) return m[3] + '-' + pad(+m[2]) + '-' + pad(+m[1]);
+  return '';
+}
 function fld(label, name, val, type, extra) {
   extra = extra || {};
+  if (type === 'date') val = isoDate(val);
   var req = extra.req ? ' <i>*</i>' : '', cls = extra.w ? ' ' + extra.w : '', inp;
   if (type === 'select') inp = '<select name="' + name + '"' + (extra.attr || '') + '>' + extra.opts + '</select>';
   else if (type === 'textarea') inp = '<textarea name="' + name + '"' + (extra.attr || '') + '>' + esc(val) + '</textarea>';
@@ -289,7 +296,22 @@ function boot() {
     renderShell(); route();
   }, function () { });
 }
-function reload() { return api('bootstrap').then(function (d) { prep(d); renderNav(); route(); }); }
+function reload(retry) {
+  return api('bootstrap').then(function (d) { prep(d); renderNav(); route(); }, function (e) {
+    var v = $('#view');
+    if (v && !v.children.length) viewError('Không tải lại được dữ liệu: ' + (e && e.message || e)); // màn hình trống → báo lỗi
+    else if (!retry && !(e && /phiên đăng nhập/i.test(e.message || ''))) setTimeout(function () { reload(true).catch(function () { }); }, 2500); // giữ dữ liệu đang hiện, thử lại 1 lần
+    throw e;
+  });
+}
+function refreshData() { reload().then(function () { toast('Đã làm mới dữ liệu', 'ok'); }, function () { }); }
+/** Hiện lỗi trong vùng nội dung thay vì để trống màn hình */
+function viewError(msg) {
+  var v = $('#view'); if (!v) return;
+  v.innerHTML = '<div class="card"><div class="bd" style="text-align:center;padding:36px 20px"><div class="kic" style="margin:0 auto 12px;width:48px;height:48px;border-radius:14px;background:var(--bad-soft);color:var(--bad);display:grid;place-items:center">' + ic('alert-circle', 24) + '</div>' +
+    '<h2>Không hiển thị được trang này</h2><p class="muted small" style="margin:8px auto 16px;max-width:520px;overflow-wrap:anywhere">' + esc(msg) + '</p><button class="btn pri" id="vrl">' + ic('refresh') + 'Tải lại dữ liệu</button> <a class="btn" href="#/nv">Về danh sách</a></div></div>';
+  $('#vrl').onclick = function () { reload().catch(function () { }); };
+}
 
 function forcePw() {
   $('#root').innerHTML = '<div class="login single"><form class="box" id="pf"><div class="logo lg">' + ic('key', 24) + '</div><h1>Đổi mật khẩu</h1><p class="muted" style="margin:4px 0 16px">Đây là lần đăng nhập đầu tiên, vui lòng đặt mật khẩu mới.</p>' +
@@ -309,9 +331,10 @@ function logout() { var done = function () { S.token = null; store('hr_token', n
 function renderShell() {
   $('#root').innerHTML = '<div id="app"><aside id="side"></aside><main id="main">' +
     '<header id="top"><button class="tb-btn" id="hb" aria-label="Menu">' + ic('menu', 22) + '</button><span id="tlogo"></span><b id="tt">Nhân sự</b>' +
-    '<a class="tb-btn" id="tbell" href="#/canh-bao" aria-label="Cảnh báo">' + ic('bell', 21) + '<i class="dot hide"></i></a><span class="tb-av" id="tav"></span></header>' +
+    '<button class="tb-btn" id="trf" aria-label="Làm mới dữ liệu" title="Làm mới dữ liệu">' + ic('refresh', 20) + '</button><a class="tb-btn" id="tbell" href="#/canh-bao" aria-label="Cảnh báo">' + ic('bell', 21) + '<i class="dot hide"></i></a><span class="tb-av" id="tav"></span></header>' +
     '<div id="view"></div></main><nav id="bnav"></nav></div>';
   $('#hb').onclick = openSide;
+  $('#trf').onclick = refreshData;
   renderNav();
 }
 function openSide() { $('#side').classList.add('open'); var sh = document.createElement('div'); sh.id = 'shade'; sh.onclick = closeSide; document.body.appendChild(sh); document.body.classList.add('noscroll'); }
@@ -332,12 +355,14 @@ function renderNav() {
       html += '<a class="it" href="#/' + it[0] + '" data-r="' + it[0] + '"><span class="ic">' + ic(it[1], 19) + '</span><span class="lb">' + it[2] + '</span>' + (b ? '<span class="bdg">' + b + '</span>' : '') + '</a>';
     });
   });
+  html += '<a class="it" href="javascript:void 0" id="rfB"><span class="ic">' + ic('refresh', 19) + '</span><span class="lb">Làm mới dữ liệu</span></a>';
   if (canInstall()) html += '<a class="it inst" href="javascript:void 0" id="instB"><span class="ic">' + ic('download', 19) + '</span><span class="lb">Cài app lên điện thoại</span></a>';
   html += '<div class="ver">Phiên bản ' + esc(APP_VERSION.indexOf('__') === 0 ? 'dev' : APP_VERSION) + '</div>';
   html += '</nav><div class="me">' + (me ? avatar(me) : '<span class="av">' + esc(initials(u.ho_ten || u.id)) + '</span>') + '<div class="mi"><b>' + esc(u.ho_ten || u.id) + '</b><span>' + esc(u.vai_tro_ten) + '</span></div>' +
     '<button class="icb" id="chpw" title="Đổi mật khẩu">' + ic('key', 17) + '</button><button class="icb" id="lout" title="Đăng xuất">' + ic('logout', 17) + '</button></div>';
   $('#side').innerHTML = html;
   $('#lout').onclick = logout;
+  $('#rfB').onclick = function () { closeSide(); refreshData(); };
   if ($('#instB')) $('#instB').onclick = function () { closeSide(); installApp(); };
   if (isAdmin() && !IN_GAS && (Number(d.api_version) || 0) < REQUIRED_API && !$('#apiw')) {
     var w = document.createElement('div'); w.id = 'apiw'; w.className = 'alert bad apiw';
@@ -370,7 +395,8 @@ function route() {
   $$('#side a.it, #bnav a').forEach(function (a) { a.classList.toggle('on', a.dataset.r === name); });
   var v = $('#view'); v.innerHTML = '';
   try { window.scrollTo(0, 0); } catch (e) { }
-  (VIEWS[name] || VIEWS.dashboard)(v, parts.slice(1));
+  try { (VIEWS[name] || VIEWS.dashboard)(v, parts.slice(1)); }
+  catch (e) { try { console.error(e); } catch (x) { } viewError('Lỗi hiển thị (' + name + '): ' + (e && e.message || e)); }
   var on = $('#side a.it.on .lb'); $('#tt').textContent = on ? on.textContent : (name === 'nv' ? 'Hồ sơ nhân viên' : 'Nhân sự');
 }
 /* Điều hướng nội bộ: Apps Script chạy trong iframe nên không dựa vào location.hash */
